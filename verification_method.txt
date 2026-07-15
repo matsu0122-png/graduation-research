@@ -1,0 +1,77 @@
+deps_layered.py グラフ生成時間 計測・検証方法
+============================================
+
+【目的】
+deps_layered.py（依存関係グラフ生成スクリプト）の実行時間を、
+nginx / redis の実プロジェクトと helloworld（ベースライン）で比較計測する。
+
+
+【対象プロジェクトとバージョン】
+- nginx    : 1.25   (/home/matsu/catalog/library/nginx/1.25)
+- redis    : 7.2    (/home/matsu/catalog/library/redis/7.2)
+- helloworld (ベースライン)  (/home/matsu/catalog/library/helloworld)
+
+
+【前提条件の確認】
+各プロジェクトディレクトリで .unikraft/build/ の有無を確認し、
+Unikraft のビルド成果物（.o ファイル）が揃っているかをチェックした。
+
+  $ ls .unikraft/build
+
+→ nginx はビルド済み。redis 7.2 と helloworld は未ビルドだったため、
+  以下のビルドを実施してから計測した。
+
+
+【ビルド手順（redis 7.2 / helloworld）】
+  $ cd <project_dir>
+  $ kraft build --plat qemu --arch x86_64 --log-type basic .
+
+ビルドログの末尾に以下が出力されることで成功を確認した。
+  level=info msg="build completed successfully" kernel=".unikraft/build/<name>_qemu-x86_64"
+
+
+【計測方法】
+1. deps_layered.py を各プロジェクトのディレクトリ直下にコピー
+   （スクリプトは相対パス ".unikraft" 配下を参照するため、
+    プロジェクトのルートディレクトリで実行する必要がある）
+
+2. /usr/bin/time で実行時間（real, 壁時計時間）を計測
+
+   $ /usr/bin/time -f "run$i: %e sec (real)" python3 deps_layered.py
+
+3. 計測ブレを確認するため、各プロジェクトで 3 回連続実行し、
+   値のばらつきをチェック（3回とも近い値で安定していることを確認）
+
+
+【実行成功の確認方法】
+- 標準出力に "[+] deps_layered.png generated!" が出力されていることを確認
+- ls -la deps_layered.png で生成物が実際に存在し、サイズが妥当
+  （数百KB〜数MB）であることを確認
+  ※ PNG の中身（ノード・エッジの内容が意味的に正しいか）は目視確認していない
+
+
+【時間差の要因の裏付け】
+実行時間の差がビルド規模に起因することを補強するため、
+各プロジェクトの依存オブジェクトファイル数（.o、リンク中間生成物 .ld.o は除く）
+をカウントした。
+
+  $ find .unikraft/build -name "*.o" ! -name "*.ld.o" | wc -l
+
+
+【計測結果】
+プロジェクト       .oファイル数    実行時間(平均)    内訳(3回)
+---------------------------------------------------------------
+helloworld(基準)     149          約0.24秒        0.24 / 0.23 / 0.24
+nginx 1.25            496          約1.93秒        1.94 / 1.92 / 1.92
+redis 7.2             512          約2.09秒        2.08 / 2.08 / 2.10
+
+- helloworld 比で nginx は約8倍、redis は約8.7倍の実行時間
+- .o ファイル数（依存オブジェクト数）と実行時間の増加傾向はおおむね一致
+
+
+【検証していない点・限界】
+- 生成されたPNGの中身（ノード数・エッジ数・依存関係の正確性）は未確認
+- 計測はこのコンテナ環境1台のみで実施。CPU負荷や他マシンでは値が変動しうる
+- 3回とも同一プロセス直後の実行（ウォームキャッシュ状態）であり、
+  ディスクキャッシュがない状態でのコールドスタート計測は行っていない
+- redis は 7.0 / 7.2 のうち 7.2 のみを計測対象とした
