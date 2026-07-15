@@ -16,20 +16,7 @@ nginx / redis の実プロジェクトと helloworld（ベースライン）で�
 各プロジェクトディレクトリで .unikraft/build/ の有無を確認し、
 Unikraft のビルド成果物（.o ファイル）が揃っているかをチェックした。
 
-  $ ls .unikraft/build
-
-→ nginx はビルド済み。redis 7.2 と helloworld は未ビルドだったため、
-  以下のビルドを実施してから計測した。
-
-
-【ビルド手順（redis 7.2 / helloworld）】
-  $ cd <project_dir>
-  $ kraft build --plat qemu --arch x86_64 --log-type basic .
-
-ビルドログの末尾に以下が出力されることで成功を確認した。
-  level=info msg="build completed successfully" kernel=".unikraft/build/<name>_qemu-x86_64"
-
-
+  
 【計測方法】
 1. deps_layered.py を各プロジェクトのディレクトリ直下にコピー
    （スクリプトは相対パス ".unikraft" 配下を参照するため、
