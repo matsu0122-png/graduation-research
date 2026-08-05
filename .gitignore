@@ -1,0 +1,30 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.pytest_cache/
+
+# --- Virtual environments ---
+.venv/
+venv/
+
+# --- Generated artifacts ---
+# deps_layered.py 実行時に生成される Graphviz 出力など。
+# ただしドキュメント用に手動で追加した docs/images/*.png は除外しない。
+/output/*
+!/output/.gitkeep
+*.png
+!/docs/images/*.png
+*.png.gz
+*.dot
+
+# --- Tool-generated backups ---
+/tmp/iptables.unikraft.bak
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+
+# --- Editor ---
+.vscode/
+.idea/
