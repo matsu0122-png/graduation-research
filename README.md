@@ -174,11 +174,9 @@ sudo python3 /path/to/graduation-research/src/auto_iptables_unikraft.py \
 
 `deps_layered.py` を nginx 1.25 のビルド成果物に対して実行すると、以下のようなレイヤー別に色分けされた依存関係グラフが生成されます。
 
-```markdown
-![deps_layered graph example](docs/images/deps_layered_example.png)
-```
+![deps_layered graph example (nginx 1.25)](docs/images/deps_layered_nginx.png)
 
-> 上記画像は `docs/images/` にスクリーンショットを追加すると README 上に表示されます（現時点ではプレースホルダーです）。
+上記は nginx 1.25 のビルド成果物（`.unikraft/build/`）に対して `deps_layered.py` を実行し、実際に生成された `deps_layered.png` です。
 
 `auto_iptables_unikraft.py` 実行時のログ出力イメージ:
 
