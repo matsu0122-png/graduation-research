@@ -172,11 +172,21 @@ sudo python3 /path/to/graduation-research/src/auto_iptables_unikraft.py \
 
 ## 出力例
 
-`deps_layered.py` を nginx 1.25 のビルド成果物に対して実行すると、以下のようなレイヤー別に色分けされた依存関係グラフが生成されます。
+`deps_layered.py` を各プロジェクトのビルド成果物に対して実行すると、以下のようなレイヤー別に色分けされた依存関係グラフが生成されます。いずれも [検証方法](./docs/verification_method.md) の計測対象と同じビルド成果物から実際に生成したものです。
+
+### helloworld（ベースライン）
+
+![deps_layered graph example (helloworld)](docs/images/deps_layered_helloworld.png)
+
+### nginx 1.25
 
 ![deps_layered graph example (nginx 1.25)](docs/images/deps_layered_nginx.png)
 
-上記は nginx 1.25 のビルド成果物（`.unikraft/build/`）に対して `deps_layered.py` を実行し、実際に生成された `deps_layered.png` です。
+### redis 7.2
+
+![deps_layered graph example (redis 7.2)](docs/images/deps_layered_redis.png)
+
+依存対象が増えるほどノード・エッジ数が増加し、グラフが密になっていく様子が確認できます（helloworld: 149 個 → nginx: 496 個 → redis: 512 個の `.o` ファイル。詳細は[検証方法](./docs/verification_method.md)を参照）。
 
 `auto_iptables_unikraft.py` 実行時のログ出力イメージ:
 
